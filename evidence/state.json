@@ -1,0 +1,133 @@
+{
+  "accounts": {
+    "owner": "GDCKBPOINQJWYHJN2HGGLL572PR7RL5WLSBCUKZJPGSTE4XBHSED3XWN",
+    "agent": "GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP",
+    "payee": "GCIMQ4GR7SRGJQTAXVPZ7DIYGNXX654JVRYQCQXZT5ZPJ54YXOPW6T56",
+    "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "usdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "soroswapRouterCheck": {
+    "router": "CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD",
+    "live": true,
+    "latestLedger": 6248297
+  },
+  "vaultWasm": {
+    "hash": "afd4d9e37befc666af9a18145578cd5054cafb44225d9ef98d4a14603b578278",
+    "wasmHash": "7bcc42573b819aee42cca6e7b4cf16ca801942c7d05d0649de28a14efc233bfb",
+    "sha256": "7bcc42573b819aee42cca6e7b4cf16ca801942c7d05d0649de28a14efc233bfb"
+  },
+  "vault": {
+    "hash": "923ac7dc784c3964d0c01e29b9d501d900b2e7f2df01d51e5d290b90c044a4fa",
+    "contractId": "CCO3SC6FLVRHV5ZCXCWIUVRCQIUK5GSZWRBBSG2EKBVCKCJHC45QHOWP"
+  },
+  "payeeAccount": {
+    "exists": true
+  },
+  "vaultInit": {
+    "hash": "6677c384750d6e0377c0fd4b357cc1dec7381e577697bd291764961f6ed972d0",
+    "returnValue": null,
+    "ledger": 6248300
+  },
+  "fundVault": {
+    "hash": "97834fe953764fced46508489c581b67eb1d88f136de5489c6a6c08c94c89aa4",
+    "returnValue": null,
+    "ledger": 6248301
+  },
+  "spendAllow": {
+    "hash": "43b092c7b64ce02f16eeea22ddd5d9c06cd1cc062cc3c42d8725e67b9337ade0",
+    "returnValue": null,
+    "ledger": 6248302
+  },
+  "rogueOverCap": {
+    "hash": "446e58585b3d1b147c1b7437f902bdb3f85e9d56a59b77398987136b485c339b",
+    "status": "FAILED",
+    "ledger": 6248303,
+    "simError": "HostError: Error(Contract, #7)",
+    "diagnostic": ""
+  },
+  "rogueNonAllowlist": {
+    "hash": "2044b66be2423139d1c06dd8226db1a5b96680f953f675af50306a46cf1d510c",
+    "status": "FAILED",
+    "ledger": 6248304,
+    "simError": "HostError: Error(Contract, #6)",
+    "diagnostic": ""
+  },
+  "pause": {
+    "hash": "56122640633d83bdbe880e8a01c2c5280d2cb850e06eaac07ed1d67341cc59de",
+    "returnValue": null,
+    "ledger": 6248305
+  },
+  "spendWhilePaused": {
+    "hash": "3a41d9023b62d9687f7c49966c14a90d70eaac13034d1687c8a8810ec6dcfe34",
+    "status": "FAILED",
+    "ledger": 6248306,
+    "simError": "HostError: Error(Contract, #4)",
+    "diagnostic": ""
+  },
+  "unpause": {
+    "hash": "718a3852e4d92dba457b28e113f30a3cc1fa53428ea371ff52b368c4b4f068fe",
+    "returnValue": null,
+    "ledger": 6248307
+  },
+  "anchorAuditRoot": {
+    "root": "25019f8c420565f70e286bac15a9768ac85537723c83fd94153024c867f99f53",
+    "hash": "524f4a3dfb6a805da9a7323b4341c50591b01875ae592662ab0b4d22038a5503",
+    "returnValue": "1",
+    "ledger": 6248308
+  },
+  "ammWasm": {
+    "hash": "d859544e2f7b3be9b645c114c3bffc642f676067d2ef8e203054c114df58a9ce",
+    "wasmHash": "1363a30410f23f0060391c4fa82c963d6ba8cd4526763bdaa4cbbc9fa51a4ff2",
+    "sha256": "1363a30410f23f0060391c4fa82c963d6ba8cd4526763bdaa4cbbc9fa51a4ff2"
+  },
+  "amm": {
+    "hash": "dbb7b29f7a83922a862cee68a24636909bc486adb0ffcd384c0f8014013dcaa0",
+    "contractId": "CBANIQDBAVFFKPEIWQHHN4KQFZV4IMUJZFYIUUI6XYJAN3SV6KFRO4UN"
+  },
+  "ammInit": {
+    "hash": "bf0a1a08ddb40b06c31354d8fedb8d966927e659aa6e2856a9fdff8cdc9b53d0",
+    "returnValue": null,
+    "ledger": 6248311
+  },
+  "buyUsdc": {
+    "hash": "7971734886fcbcc844cab6f9ffb23cc28b66d9e23d107a598503fb71d27a21e0",
+    "ledger": 6248312
+  },
+  "ammSeed": {
+    "hash": "c1bd31bcc61e4a2416742a53612e054d628f162e2eb4292897137a2074e69bbe",
+    "returnValue": null,
+    "ledger": 6248313
+  },
+  "setRouter": {
+    "hash": "b6246b30f07839cff803f86055c1684bfacc6c6c3c8f459ef24385b7df81c14c",
+    "returnValue": null,
+    "ledger": 6248314
+  },
+  "rebalance": {
+    "hash": "951d86d035a3ca8f7d057ba4a2714be85604abafc81feae6de4ff8662281be5d",
+    "returnValue": "26613279",
+    "ledger": 6248315
+  },
+  "snapshot": {
+    "config": {
+      "agent": "GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP",
+      "audit_count": "1",
+      "expiry": "1798474748",
+      "min_reserve_floor": "1000000000",
+      "owner": "GDCKBPOINQJWYHJN2HGGLL572PR7RL5WLSBCUKZJPGSTE4XBHSED3XWN",
+      "paused": false,
+      "per_tx_cap": "500000000",
+      "reserve_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "rolling_cap": "800000000",
+      "router": "CBANIQDBAVFFKPEIWQHHN4KQFZV4IMUJZFYIUUI6XYJAN3SV6KFRO4UN"
+    },
+    "spentInWindow": "150000000",
+    "vaultXlmStroops": "1850000000",
+    "vaultUsdcStroops": "26613279",
+    "ammReserves": [
+      "300000000",
+      "53386721"
+    ],
+    "at": "2026-12-14T16:20:30.147Z"
+  }
+}

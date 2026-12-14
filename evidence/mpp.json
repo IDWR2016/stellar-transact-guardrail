@@ -1,0 +1,20 @@
+{
+  "protocol": "MPP charge (draft-stellar-charge-00)",
+  "package": "@stellar/mpp@0.7.1 + @stellar/stellar-sdk@15.1.0 (isolated mpp-spike package)",
+  "sdkNote": "@stellar/mpp 0.7.1 client breaks on stellar-sdk 17 XDR API (toEnvelope().v1 not a function); isolated SDK15 package works",
+  "recipient": "GCIMQ4GR7SRGJQTAXVPZ7DIYGNXX654JVRYQCQXZT5ZPJ54YXOPW6T56",
+  "payer": "GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP",
+  "amount": "0.01 USDC",
+  "currency": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "unpaidStatus": 402,
+  "wwwAuthenticatePresent": true,
+  "challenge": "Payment id=\"Cvx35So_ZkpjQ4fytx5GeFhjPZ1Bokabe0H23X_aM9s\", realm=\"127.0.0.1\", method=\"stellar\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAiLCJjdXJyZW5jeSI6IkNCSUVMVEs2WUJaSlU1VVAyV1dRRVVDWUtMUFU2QVVOWjJCUTRXV0ZFSUUzVVNDSUhNWFFEQU1BIiwibWV0aG9kRGV0YWlscyI6eyJjcmVkZW50aWFsVHlwZXMiOlsidHJhbnNhY3Rpb24iLCJzaWduZWRIYXNoIl0sIm5ldHdvcmsiOiJzdGVsbGFyOnRlc3RuZXQifSwicmVjaXBpZW50IjoiR0NJTVE0R1I3U1JHSlFUQVhWUFo3RElZR05YWDY1NEpWUllRQ1FYWlQ1WlBKNTRZWE9QVzZUNTYifQ\", description=\"Market data tick (spike)\", expires=\"2026-12-14T16:50:51.582Z\"",
+  "paidStatus": 200,
+  "body": "{\"tick\":\"XLM/USDC 0.418\",\"note\":\"spike payload\"}",
+  "receipt": "eyJtZXRob2QiOiJzdGVsbGFyIiwicmVmZXJlbmNlIjoiZjJhMGFmZjk5MjJmOTQwMTEyY2VkNTY5NmE1NTE4OGNkYzQ1M2NiY2M1M2RmNDYxMTg5ZjgzZGM5OWJlNDI0MCIsInN0YXR1cyI6InN1Y2Nlc3MiLCJ0aW1lc3RhbXAiOiIyMDI2LTEyLTE0VDE2OjQ1OjU4LjQzN1oifQ",
+  "recipientUsdcBefore": "0.0000000",
+  "recipientUsdcAfter": "0.0100000",
+  "vaultGated": false,
+  "vaultGatedNote": "payer was agent wallet directly; vault.spend push-mode variant is 15 Des gate work",
+  "at": "2026-12-14T16:45:58.761Z"
+}

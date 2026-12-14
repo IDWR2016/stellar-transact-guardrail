@@ -1,53 +1,80 @@
-# Stellar Transact + Guardrail
+# Outcome-Gated Self-Funding Agent Vault
 
-An autonomous agent that trades its own Stellar treasury under published on-chain guardrails — and proves every action with a transaction hash.
+**The reference policy layer for the x402 Earn → Soroban Enforcer → MPP Spend cycle.**
 
-Built for **Stellar Hacks: Full Orbit** on DoraHacks ($10,000 in XLM, top 10 win).
+Stellar's x402 docs bound an agent only by its account balance or a token
+allowance. This project puts a **Soroban Thin Policy Vault** between earning
+and spending: x402 revenue lands *inside* the vault, and the agent session
+key can only move funds inside hard on-chain invariants — payee allowlist,
+per-transaction cap, rolling-24h cap, minimum reserve floor (drawdown stop),
+owner kill-switch, session expiry, and an audit-root anchor for the
+hash-chained decision log. Even with every off-chain guardrail switched off
+or prompt-injected, a rogue agent calling the vault directly reverts
+on-chain. We prove that with real failed transactions, not simulations.
 
-- Hackathon: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
-- Submissions: 14–29 Dec 2026 (build starts 14 Dec 23:00 WIB; only work done during the hackathon is scored)
+Built for **Stellar Hacks: Full Orbit** (DoraHacks). Testnet only.
 
-## Concept
+## Architecture
 
-One agent trading its own treasury under published guardrails, proving every action with a tx hash and P&L vs buy-and-hold. Not a simulation swarm, not a read-only dashboard — a live agent with real limits.
+```
+buyer ──x402 exact ($0.01 USDC)──▶ ┌──────────────────────────────┐
+                                   │  Soroban Policy Vault        │
+data service ◀──MPP charge──────── │  allowlist · caps · floor    │
+                                   │  kill-switch · expiry        │
+agent session key ──spend/rebalance▶  audit-root anchor           │
+owner (treasury) ──pause/router──▶ └──────┬───────────────────────┘
+                                          │ rebalance (atomic, min_out
+                                          │ re-verified by balance delta)
+                                   approved Soroban DEX router
+                                   (mini-AMM fallback / Soroswap)
+```
 
-Three design decisions (from deep research, 11 Dec 2026):
+## Contracts
 
-1. **Swap via SDEX path payment** (order book), NOT Soroban AMM — testnet AMM pools are empty. Path payment `StrictSend`/`StrictReceive` with mandatory `destMin`/`sendMax` is the only reliable testnet swap path. (Proven working on testnet: 10 USDC bought via path payment, 11 Dec 2026.)
-2. **Guardrail = native allowance** (`approve` + `transfer-from`, cap + expiry enforced by the network) — no custom contract code as the foundation.
-3. **Proof = `EVIDENCE.md`** with a stellar.expert tx hash for EVERY claim.
-
-## Architecture (planned)
-
-- **Price feed:** Horizon + median price aggregation across oracles.
-- **Execution:** SDEX path payment swaps (XLM ⇄ USDC).
-- **Guardrails:** native Stellar allowance (per-tx cap, rolling 24h cap, expiry) + policy engine (pause / resume / emergency stop).
-- **Earn:** x402 signal API (pay-per-request, Soroban auth-entry signing).
-- **Spend:** MPP Charge / MPP Session for micropayments.
-- **Dashboard:** audit log + P&L vs buy-and-hold, built with the UI/UX Pro Max skill (React + Vite + Tailwind).
-- **LLM:** Z.ai `glm-4.7-flash` (approved by owner).
-
-## Testnet wallets (public addresses only)
-
-| Alias | Address |
+| Contract | Purpose |
 |---|---|
-| agent-1 | `GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP` |
-| treasury | `GDCKBPOINQJWYHJN2HGGLL572PR7RL5WLSBCUKZJPGSTE4XBHSED3XWN` |
+| `contracts/policy-vault` | Thin policy enforcer (~250 LOC Rust): `spend`, `rebalance`, `set_paused`, `set_router`, `set_allowlist`, `anchor_audit_root` |
+| `contracts/mini-amm` | Constant-product AMM fallback venue (~110 LOC) with the router interface the vault expects; `set_router` can point at Soroswap later |
 
-Testnet only. No mainnet, no real funds. Secret keys are never stored in this repo.
+Vault error codes: `3 Unauthorized · 4 Paused · 5 Expired · 6 NotAllowlisted ·
+7 CapExceeded · 8 RollingCapExceeded · 9 FloorBreached · 11 RouterNotApproved ·
+12 MinOutNotMet`.
 
-## Status
+## Verify it live (30 seconds, no keys)
 
-- [x] Preparation (11 Dec 2026): stellar-cli 30.0.1, 2 testnet wallets funded (~10,000 XLM + 10 USDC each), x402/MPP research, repo created.
-- [ ] Phase 0 (14 Dec): scaffold, wallets, repo wiring.
-- [ ] Phase 1 (14–16 Dec): price feed, path-payment swap, audit log, x402 + MPP end-to-end test.
-- [ ] Phase 2 (17–20 Dec): policy engine + native allowance + P&L vs buy-and-hold.
-- [ ] Phase 3 (21–24 Dec): x402 signal API + MPP client + dashboard.
-- [ ] Phase 4 (25–29 Dec): `EVIDENCE.md`, README + How to run, demo video (optional), submit before 29 Dec 23:00 WIB.
+```bash
+npm install
+npm run verify:live
+```
 
-## How to run
+Re-checks every claim below against testnet RPC and prints PASS/FAIL with
+Stellar Expert links. Full evidence table: [EVIDENCE-SPIKE.md](EVIDENCE-SPIKE.md).
 
-_To be written during the build (14 Dec 2026 onwards)._ The agent runs on Stellar testnet with contract ID / tx hash recorded in `EVIDENCE.md`.
+## Run the spike yourself
+
+```bash
+export PATH=$HOME/.cargo/bin:$PATH
+cargo test                                   # 13 unit tests, negative per invariant
+stellar contract build                       # wasm32v1-none
+node scripts/spike.mjs                       # deploy + ALLOW/ROGUE/pause/rebalance evidence
+node scripts/x402-handshake.mjs              # x402 earn: 402 -> paid -> settle into vault
+node mpp-spike/handshake.mjs                 # MPP charge: WWW-Authenticate -> paid -> receipt
+npm run verify:live
+```
+
+Keys are read from `~/.config/stellar/identity/*.toml` (stellar-cli format),
+derived SLIP-0010 `m/44'/148'/0'` in memory, verified against expected
+public keys, never printed or committed. `mpp-spike/` is an isolated package
+because `@stellar/mpp@0.7.1` peer-requires `@stellar/stellar-sdk ^15.1.0`
+while the main spike uses SDK 17.5.0.
+
+## Status (14 Dec 2026 spike)
+
+LIVE on testnet: vault deploy + invariants, ALLOW spend, two ROGUE reverts
+landed as FAILED transactions, kill-switch, audit-root anchor, atomic
+rebalance via mini-AMM, x402 earn settlement into the vault, MPP charge
+handshake. Soroswap testnet router verified live on-chain; vault→Soroswap
+adapter is next. See EVIDENCE-SPIKE.md for tx hashes and honest labels.
 
 ## License
 

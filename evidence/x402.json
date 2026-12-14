@@ -1,0 +1,42 @@
+{
+  "facilitator": "https://www.x402.org/facilitator",
+  "network": "stellar:testnet",
+  "scheme": "exact",
+  "price": "$0.01",
+  "payToVault": "CCO3SC6FLVRHV5ZCXCWIUVRCQIUK5GSZWRBBSG2EKBVCKCJHC45QHOWP",
+  "buyer": "GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP",
+  "unpaidStatus": 402,
+  "paymentRequiredHeaderPresent": true,
+  "requirements": {
+    "x402Version": 2,
+    "error": "Payment required",
+    "resource": {
+      "url": "http://127.0.0.1:38805/signal",
+      "description": "Agent treasury signal (testnet spike)",
+      "mimeType": ""
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "stellar:testnet",
+        "amount": "100000",
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "payTo": "CCO3SC6FLVRHV5ZCXCWIUVRCQIUK5GSZWRBBSG2EKBVCKCJHC45QHOWP",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "areFeesSponsored": true
+        }
+      }
+    ]
+  },
+  "paidStatus": 200,
+  "settlement": {
+    "success": true,
+    "payer": "GBQGJ5VKQQHD6M53CRLNVIMDCTWJVNUDMU3GN7HZ7J53JUYDO5YGCBAP",
+    "transaction": "aee4e7d153a820d8a524e90225c404c8da482f4a2fe3ef01e59eb81d0018dc35",
+    "network": "stellar:testnet"
+  },
+  "vaultUsdcBefore": "26613279",
+  "vaultUsdcAfter": "26713279",
+  "at": "2026-12-14T16:43:24.042Z"
+}
