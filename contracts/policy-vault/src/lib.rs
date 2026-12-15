@@ -240,6 +240,102 @@ impl PolicyVault {
         Ok(received)
     }
 
+    /// Atomic rebalance through the real Soroswap router
+    /// (`swap_exact_tokens_for_tokens`). The router calls `to.require_auth()`
+    /// (covered: the vault is its direct caller) and then pulls `amount_in`
+    /// of token_in from the vault into the first pair one level deeper, so
+    /// the vault pre-authorizes exactly that one transfer — same pair, same
+    /// amount, nothing broader. `min_out` is enforced by the router AND
+    /// re-verified against the vault's token_out balance delta.
+    pub fn rebalance_via_soroswap(
+        env: Env,
+        caller: Address,
+        router: Address,
+        token_in: Address,
+        token_out: Address,
+        amount_in: i128,
+        min_out: i128,
+    ) -> Result<i128, Error> {
+        caller.require_auth();
+        Self::require_agent(&env, &caller)?;
+        Self::require_live(&env)?;
+        if amount_in <= 0 || min_out <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        let approved: Option<Address> = env.storage().instance().get(&DataKey::Router).unwrap_or(None);
+        if approved.as_ref() != Some(&router) {
+            return Err(Error::RouterNotApproved);
+        }
+        Self::check_caps(&env, amount_in)?;
+        let vault = env.current_contract_address();
+        let out_client = token::Client::new(&env, &token_out);
+        let before = out_client.balance(&vault);
+        // The pair the router will pull token_in into.
+        let pair: Address = env.invoke_contract(
+            &router,
+            &Symbol::new(&env, "router_pair_for"),
+            soroban_sdk::vec![&env, token_in.clone().into_val(&env), token_out.clone().into_val(&env)],
+        );
+        env.authorize_as_current_contract(soroban_sdk::vec![
+            &env,
+            InvokerContractAuthEntry::Contract(SubContractInvocation {
+                context: ContractContext {
+                    contract: token_in.clone(),
+                    fn_name: Symbol::new(&env, "transfer"),
+                    args: soroban_sdk::vec![
+                        &env,
+                        vault.clone().into_val(&env),
+                        pair.into_val(&env),
+                        amount_in.into_val(&env),
+                    ],
+                },
+                sub_invocations: Vec::new(&env),
+            }),
+        ]);
+        let path = soroban_sdk::vec![&env, token_in.clone(), token_out.clone()];
+        let deadline = env.ledger().timestamp() + 300;
+        let _amounts: Vec<i128> = env.invoke_contract(
+            &router,
+            &Symbol::new(&env, "swap_exact_tokens_for_tokens"),
+            soroban_sdk::vec![
+                &env,
+                amount_in.into_val(&env),
+                min_out.into_val(&env),
+                path.into_val(&env),
+                vault.clone().into_val(&env),
+                deadline.into_val(&env),
+            ],
+        );
+        let received = out_client.balance(&vault) - before;
+        if received < min_out {
+            return Err(Error::MinOutNotMet);
+        }
+        Self::record_spend(&env, amount_in);
+        RebalanceEvent { router, token_in, token_out, amount_in, amount_out: received }.publish(&env);
+        Ok(received)
+    }
+
+    /// Owner rescue withdraw. The agent invariants are unchanged — this is
+    /// the treasury owner (who funded the vault) recovering funds, e.g. if
+    /// the agent session key is lost or the session expires. Owner-only;
+    /// the agent can never call it.
+    pub fn owner_withdraw(
+        env: Env,
+        caller: Address,
+        token: Address,
+        to: Address,
+        amount: i128,
+    ) -> Result<(), Error> {
+        caller.require_auth();
+        Self::require_owner(&env, &caller)?;
+        if amount <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        token::Client::new(&env, &token).transfer(&env.current_contract_address(), &to, &amount);
+        SpendEvent { to, token, amount }.publish(&env);
+        Ok(())
+    }
+
     /// Owner kill-switch. Pausing blocks spend + rebalance immediately.
     pub fn set_paused(env: Env, caller: Address, paused: bool) -> Result<(), Error> {
         caller.require_auth();

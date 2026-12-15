@@ -68,13 +68,20 @@ public keys, never printed or committed. `mpp-spike/` is an isolated package
 because `@stellar/mpp@0.7.1` peer-requires `@stellar/stellar-sdk ^15.1.0`
 while the main spike uses SDK 17.5.0.
 
-## Status (14 Dec 2026 spike)
+## Status (15 Dec 2026 gate)
 
-LIVE on testnet: vault deploy + invariants, ALLOW spend, two ROGUE reverts
-landed as FAILED transactions, kill-switch, audit-root anchor, atomic
-rebalance via mini-AMM, x402 earn settlement into the vault, MPP charge
-handshake. Soroswap testnet router verified live on-chain; vault→Soroswap
-adapter is next. See EVIDENCE-SPIKE.md for tx hashes and honest labels.
+LIVE on testnet, full cycle closed: x402 earn from a buyer wallet separate
+from the agent settles into vault v2
+(`CBFRCPOWSJAMEABYA6HCUQXQHL7E6A2ZUFYPOYQCV5ZMJZUWT7YI2XZC`); the agent
+holds gas only (0 USDC — swept into the vault); MPP charge is paid through
+`vault.spend` with a vault-aware merchant verifier (the stock
+`@stellar/mpp` verifier only accepts EOA `transfer` payers — see
+EVIDENCE-GATE-20261215.md), and a rogue over-cap MPP charge reverts
+on-chain as a FAILED tx; rebalance runs through the real Soroswap testnet
+router with `min_out` re-verified by balance delta (mini-AMM is fallback
+only); every ALLOW/DENY decision is in a hash-chained audit log whose
+replayed head matches the on-chain anchored root. Earlier spike evidence:
+EVIDENCE-SPIKE.md. Run `npm run verify:live` to re-check all of it.
 
 ## License
 

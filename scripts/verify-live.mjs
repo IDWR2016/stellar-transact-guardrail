@@ -2,6 +2,7 @@
 // Prints PASS/FAIL per claim with Stellar Expert links. No keys needed.
 import { readFileSync, existsSync } from 'node:fs';
 import { loadState, read, addr, server, XLM_SAC, USDC_SAC, expertTx, expertContract } from './lib.mjs';
+import { verifyAuditLog } from './audit-log.mjs';
 
 const state = loadState();
 const readJson = (p) => (existsSync(new URL(p, import.meta.url).pathname)
@@ -57,6 +58,36 @@ const root = await read(src, VAULT, 'audit_root');
 check('vault not paused', cfg.paused === false);
 check('router is mini-AMM', cfg.router === AMM, cfg.router);
 check('audit root matches anchored hash', Buffer.from(root).toString('hex') === state.anchorAuditRoot.root);
+// --- Gate 15 Dec: vault v2, Soroswap adapter, vault-gated MPP, separate
+// x402 buyer, hash-chained audit log anchored on-chain ---
+const gate = readJson('../evidence/gate-state.json');
+if (gate?.vaultV2) {
+  const VAULT2 = gate.vaultV2.contractId;
+  console.log(`\nPolicy Vault v2 ${VAULT2}\n                ${expertContract(VAULT2)}`);
+  const gateTx = [
+    ['v2 agent USDC sweep (agent = gas only)', gate.agentUsdcSweep.hash, 'SUCCESS'],
+    ['v2 Soroswap rebalance 10 XLM -> USDC (min_out)', gate.soroswapRebalance.hash, 'SUCCESS'],
+    ['v2 MPP charge paid through vault.spend', gate.mppVaultAllow.txHash, 'SUCCESS'],
+    ['v2 rogue MPP over-cap reverts (#7 CapExceeded)', gate.mppRogueOverCap.rogueTx, 'FAILED'],
+    ['v2 x402 earn, buyer separate from agent', gate.x402EarnSeparateBuyer.settlement.transaction, 'SUCCESS'],
+    ['v2 audit root anchor', gate.auditAnchor.hash, 'SUCCESS'],
+  ];
+  for (const [name, hash, expected] of gateTx) {
+    const res = await server.getTransaction(hash);
+    check(name, res.status === expected, `${res.status} ${expertTx(hash)}`);
+  }
+  const cfg2 = await read(src, VAULT2, 'get_config');
+  check('v2 router is Soroswap testnet router', cfg2.router === gate.accounts.soroswapRouter, cfg2.router);
+  check('x402 buyer != agent', gate.x402EarnSeparateBuyer.buyer !== gate.x402EarnSeparateBuyer.agent,
+    gate.x402EarnSeparateBuyer.buyer);
+  const agentUsdc = await read(src, USDC_SAC, 'balance', [addr(gate.accounts.agent)]);
+  check('agent holds 0 USDC (gas only)', agentUsdc === 0n, `${agentUsdc} stroops`);
+  const replay = verifyAuditLog();
+  const onChainRoot = Buffer.from(await read(src, VAULT2, 'audit_root')).toString('hex');
+  check('audit log replay root == on-chain root', replay.ok && replay.root === onChainRoot,
+    `${replay.count} entries, root ${replay.root.slice(0, 16)}…`);
+}
+
 console.log(`\nspent in rolling window: ${Number(spent) / 1e7} XLM (cap ${Number(cfg.rolling_cap) / 1e7})`);
 console.log(`vault balance: ${Number(vaultXlm) / 1e7} XLM + ${Number(vaultUsdc) / 1e7} USDC (floor ${Number(cfg.min_reserve_floor) / 1e7} XLM)`);
 console.log(failures === 0 ? '\nALL CHECKS PASS' : `\n${failures} CHECK(S) FAILED`);

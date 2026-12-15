@@ -7,14 +7,16 @@
     "@x402/stellar": "^2.34.0",
     "express": "^5.3.0"
   },
-  "description": "Outcome-Gated Self-Funding Agent Vault \u2014 reference policy layer for the x402 Earn -> Soroban Enforcer -> MPP Spend cycle",
+  "description": "Outcome-Gated Self-Funding Agent Vault — reference policy layer for the x402 Earn -> Soroban Enforcer -> MPP Spend cycle",
   "name": "stellar-transact-guardrail",
   "private": true,
   "scripts": {
     "spike": "node scripts/spike.mjs",
     "earn": "node scripts/earn-server.mjs",
     "x402": "node scripts/x402-handshake.mjs",
-    "verify:live": "node scripts/verify-live.mjs"
+    "verify:live": "node scripts/verify-live.mjs",
+    "gate": "node scripts/gate-20261215.mjs",
+    "audit:replay": "node scripts/audit-log.mjs replay"
   },
   "type": "module",
   "version": "0.1.0"
