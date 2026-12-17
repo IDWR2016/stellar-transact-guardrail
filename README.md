@@ -83,6 +83,29 @@ only); every ALLOW/DENY decision is in a hash-chained audit log whose
 replayed head matches the on-chain anchored root. Earlier spike evidence:
 EVIDENCE-SPIKE.md. Run `npm run verify:live` to re-check all of it.
 
+## Console, off-chain policy, LLM proposer, SDK (17 Dec 2026)
+
+```bash
+npm run console        # http://localhost:8787 — one screen, live RPC
+npm run test:sdk       # 8 policy/proposer unit tests
+```
+
+- **Console** (`console/`): vault v2 balance, rolling-cap usage, kill-switch
+  state, Stellar Expert links, and audit-chain replay verification on one
+  screen. Read-only by default; the owner kill-switch button only works when
+  the server runs with `CONSOLE_TOKEN` set (and `set_paused` is owner-only
+  on-chain regardless).
+- **Off-chain policy** (`sdk/policy.mjs`): drift band (target 50% USDC share
+  ±10pts, rebalance back to target, dust floor) and x402/MPP fee cap
+  ($0.05 absolute and ≤10% of expected revenue). Defense in depth — the
+  vault contract stays the hard enforcer if this layer is bypassed.
+- **LLM proposer** (`sdk/proposer.mjs`): GLM-4.7-Flash (Z.ai, `ZAI_API_KEY`
+  env) only *proposes* one JSON action; `evaluateProposal` gates it before
+  any transaction, and the vault enforces invariants on-chain. Without a
+  key, or on provider error/429, a deterministic rule-based proposer takes
+  over, so the cycle never depends on LLM availability.
+- **SDK** (`sdk/index.mjs`): thin re-export of the policy gates + proposer.
+
 ## License
 
 MIT

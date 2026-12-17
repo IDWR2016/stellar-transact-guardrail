@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy Vault Console — Stellar testnet</title>
+<style>
+ body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;margin:0;padding:24px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1100px;margin:auto}
+ .card{background:#131c2e;border:1px solid #263650;border-radius:14px;padding:18px}
+ h1{max-width:1100px;margin:0 auto 16px;font-size:22px} h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8fb3e8;margin:0 0 10px}
+ .big{font-size:30px;font-weight:700} .muted{color:#9db2cc;font-size:13px} a{color:#7cc4ff}
+ .ok{color:#3ddc84}.bad{color:#ff6b6b} button{background:#b3261e;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+ button:disabled{opacity:.45;cursor:not-allowed} code{word-break:break-all;font-size:12px}
+</style></head><body>
+<h1>Outcome-Gated Agent Vault — one-screen console <span class="muted">(Stellar testnet, live RPC)</span></h1>
+<div class="grid" id="grid"><div class="card">Loading live vault state…</div></div>
+<script>
+const fmt=(n,d=4)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+async function load(){
+ const s=await (await fetch('/api/status')).json();
+ const v=s.vaultV2, a=s.audit;
+ document.getElementById('grid').innerHTML=`
+ <div class="card"><h2>Vault v2 balance</h2><div class="big">${fmt(v.xlm,2)} XLM</div>
+   <div class="big">${fmt(v.usdc)} USDC</div><p class="muted">floor ${fmt(v.floorXlm,2)} XLM · agent USDC ${fmt(s.agentUsdc)} (gas only)</p>
+   <a target="_blank" href="${v.expert}">Stellar Expert ↗</a><br><code>${v.contractId}</code></div>
+ <div class="card"><h2>Caps (rolling 24h)</h2><div class="big">${fmt(v.spentWindow,2)} / ${fmt(v.rollingCap,2)}</div>
+   <p class="muted">per-tx cap ${fmt(v.perTxCap,2)} · session expiry ledger ${v.expiryLedger}</p>
+   <p class="muted">router<br><code>${v.router}</code></p></div>
+ <div class="card"><h2>Kill-switch</h2><div class="big ${v.paused?'bad':'ok'}">${v.paused?'PAUSED':'ACTIVE'}</div>
+   <p class="muted">Owner-only set_paused on-chain. Button needs CONSOLE_TOKEN on the server.</p>
+   <button id="kill" ${s.killSwitchEnabled?'':'disabled'}>${v.paused?'Unpause vault':'Pause vault (kill-switch)'}</button>
+   <p class="muted" id="killmsg"></p></div>
+ <div class="card"><h2>Audit chain</h2><div class="big ${a.replayOk&&a.rootMatches?'ok':'bad'}">${a.replayOk&&a.rootMatches?'VERIFIED':'MISMATCH'}</div>
+   <p class="muted">${a.count} hash-chained entries · replay root == on-chain root</p>
+   <code>${a.root}</code></div>
+ <div class="card"><h2>Off-chain policy</h2><p>Drift: <b>${s.policy.drift.action}</b> — ${s.policy.drift.reason}</p>
+   <p class="muted">x402 fee cap $${s.policy.x402CapUsd} abs · target USDC share ${s.policy.targetUsdcShare*100}% ± ${s.policy.driftBand*100}pts</p></div>
+ <div class="card"><h2>Evidence</h2><p class="muted">Every claim re-checkable:</p>
+   <code>npm run verify:live</code><p class="muted">Updated ${s.updatedAt}</p></div>`;
+ const btn=document.getElementById('kill');
+ if(btn&&s.killSwitchEnabled) btn.onclick=async()=>{
+   const token=prompt('Console token'); if(!token) return;
+   const r=await fetch('/api/pause',{method:'POST',headers:{'content-type':'application/json','x-console-token':token},
+     body:JSON.stringify({paused:!v.paused})});
+   document.getElementById('killmsg').textContent=JSON.stringify(await r.json());
+   setTimeout(load,3000);
+ };
+}
+load(); setInterval(load,30000);
+</script></body></html>
